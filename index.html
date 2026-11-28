@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philosophy — Absurdity Card Game</title>
+<style>
+:root{--ink:#201b2c;--paper:#fff9e9;--purple:#7254a3;--gold:#f0b84b;--mint:#b9e4ce;--pink:#f2b9c6}
+*{box-sizing:border-box}body{margin:0;background:#eee6f7;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--ink);color:white;padding:18px 20px;text-align:center}header h1{margin:0;font-size:clamp(28px,5vw,42px)}header p{margin:4px 0 0;color:#e4d8f5}
+main{max-width:1000px;margin:auto;padding:16px;display:grid;gap:16px}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px;box-shadow:5px 5px 0 var(--ink)}
+.topline{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.pill{background:var(--mint);border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:700}
+.scoreboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.player{border:2px solid var(--ink);border-radius:12px;padding:10px;background:white}
+.player.active{outline:4px solid var(--gold)}.player h3{margin:0 0 5px}.big{font-size:26px;font-weight:800}
+.deckrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{font:inherit;font-weight:750;border:2px solid var(--ink);border-radius:12px;padding:11px 12px;background:var(--gold);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:#e4d8f5}button.green{background:var(--mint)}
+.card{background:white;border:3px dashed var(--purple);border-radius:14px;padding:18px;margin:12px 0}
+.card small{font-weight:800;color:var(--purple);text-transform:uppercase;letter-spacing:.08em}
+.card h2{margin:8px 0;font-size:clamp(20px,4vw,28px)}
+textarea,input,select{font:inherit;width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px;background:white}
+label{display:block;font-weight:700;margin:10px 0 5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.log{max-height:220px;overflow:auto;background:#fff;border-radius:10px;padding:10px;border:2px solid #d5c8e7}
+.log p{margin:5px 0}.muted{opacity:.7}.hidden{display:none}
+.menu-hero{display:flex;justify-content:space-between;align-items:center;min-height:190px;background:linear-gradient(125deg,#fff9e9,#e8ddf8)}.hero-copy{max-width:650px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:900;color:var(--purple)}.menu-hero h2{font-size:clamp(27px,5vw,40px);margin:7px 0}.menu-hero p{margin:0}.hero-stamp{font-size:78px;font-weight:1000;color:var(--purple);border:5px solid var(--purple);border-radius:50%;width:120px;height:120px;display:grid;place-items:center;transform:rotate(12deg);margin:10px}.online-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.online-head h2{margin:4px 0}.online-head p{margin:0}.online-dot{font-size:12px;font-weight:800;color:#27734d;background:#d9f4e5;padding:7px 10px;border-radius:99px}.online-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.online-option{background:white;border:2px solid var(--ink);border-radius:14px;padding:14px}.online-option h3{margin:0 0 5px}.online-option p{margin:0 0 12px;color:#655d70}.match-status{margin-top:12px;background:#eee6f7;border-radius:10px;padding:10px;font-weight:650}.room-code{font-size:26px;font-weight:900;letter-spacing:.18em;margin-top:10px;color:var(--purple)}.hidden{display:none!important}
+@media(max-width:600px){.menu-hero{min-height:0}.hero-stamp{width:72px;height:72px;font-size:42px;border-width:3px}.online-grid{grid-template-columns:1fr}.online-head{align-items:flex-start;flex-direction:column}} 
+@media(max-width:600px){.deckrow{grid-template-columns:repeat(2,1fr)}main{padding:10px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>PHILOSOPHY</h1><p>The absurdity card game • 5 rounds • First to 45 wins a round</p></header>
+<main>
+<section class="panel menu-hero" id="menuPanel">
+  <div class="hero-copy"><span class="eyebrow">THE ABSURDITY CARD GAME</span><h2>Welcome to Philosophy.</h2><p>Think weird. Explain nothing. Win the most rounds.</p>
+  <div class="actions"><button class="green" onclick="startGame()">▶ Play vs AI</button><button class="secondary" onclick="openSettings()">⚙ Settings</button></div></div>
+  <div class="hero-stamp" aria-hidden="true">?!</div>
+</section>
+<section class="panel" id="onlinePanel">
+  <div class="online-head"><div><span class="eyebrow">MULTIPLAYER</span><h2>Online Matchmaking</h2><p class="muted">Create a private room or try the matchmaking lobby.</p></div><span class="online-dot">● ONLINE</span></div>
+  <div class="online-grid">
+    <div class="online-option"><h3>Quick Match</h3><p>Find players for a public game.</p><button class="green" onclick="queueMatch()">Find Match</button></div>
+    <div class="online-option"><h3>Private Room</h3><p>Make a room and share its code.</p><button class="secondary" onclick="createRoom()">Create Room</button><div id="roomCode" class="room-code hidden"></div></div>
+  </div>
+  <div id="matchStatus" class="match-status" role="status">Not connected to an online server.</div>
+</section>
+<section class="panel hidden" id="settingsPanel">
+  <h2>Settings</h2>
+  <label for="nameSetting">Customize name</label>
+  <input id="nameSetting" maxlength="24" placeholder="Your player name">
+  <label><input id="ttsSetting" type="checkbox" style="width:auto"> Enable text-to-speech (TTS)</label>
+  <p class="muted">TTS reads questions and AI answers aloud using your browser's available voice.</p>
+  <div class="actions"><button class="green" onclick="saveSettings()">Save settings</button><button class="secondary" onclick="closeSettings()">Back</button></div>
+</section>
+<section class="panel topline">
+  <div><strong id="roundLabel">Round 1 of 5</strong><div class="muted" id="status">Choose a deck to begin.</div></div>
+  <div class="actions"><button class="secondary" onclick="openSettings()">Settings</button><span class="pill">Round target: 45 Absurd Points</span></div>
+</section>
+<section class="panel"><h2>Players</h2><div class="scoreboard" id="scoreboard"></div></section>
+<section class="panel">
+  <h2>Choose a deck</h2>
+  <div class="deckrow">
+    <button onclick="draw('Question')">Question Deck</button>
+    <button onclick="draw('Smart')">Smart Deck</button>
+    <button onclick="draw('Category')">Category Deck</button>
+    <button onclick="draw('Special')">Special Deck</button>
+  </div>
+  <div id="turnArea"></div>
+</section>
+<section class="panel"><h2>Game log</h2><div class="log" id="log"></div><div class="actions"><button class="secondary" onclick="returnToMenu()">Main menu</button></div></section>
+</main>
+<script>
+let playerName="You"; const aiNames=["Robo-Rita","Professor Nonsense","Captain Maybe"];
+const questions=["What's 2 + 2?","If a tree falls in a forest and nobody hears it, does it make a sound?","Why do fish live in water instead of on land?","What is the moon made of?","Why is the sky blue?","Can a sandwich be a type of hat?"];
+const categories=["Explain breakfast","Explain gravity","Explain a library","Explain Tuesday","Explain socks","Explain the ocean"];
+const smartPrompts=["Invent a new law of physics.","Explain why humans have elbows.","Create a solution to a problem nobody has.","Defend the idea that clouds are government pillows."];
+const answerBits=["The answer is obviously ","According to the Department of ","My lawyer, a confused pigeon, confirmed that ","It was foretold by three suspicious potatoes that ","A committee of tiny robots voted that ","The ancient rulebook says ","My emotional-support ","A very official duck announced that ","The universe accidentally faxed us ","After consulting a haunted calculator, ","The answer was delivered by ","Everyone knows that "];
+const answerNouns=["clouds","soup","left-handed umbrellas","moon cheese","invisible bicycles","the number 22","a nervous sandwich","the royal sock","time-traveling toast","gravity","a tiny orchestra","the forbidden spoon"];
+const answerModifiers=["wearing a crown","with excellent posture","during a tax audit","while riding a unicycle","that speaks fluent dolphin","made entirely of Tuesdays","from the future","with a fake mustache","on a very small boat","that owes me five dollars"];
+const answerChoices=[];
+for(const start of answerBits)for(const noun of answerNouns)for(const mod of answerModifiers)answerChoices.push(start+noun+" "+mod);
+const endings=["and the sound had not completed its running lessons.","because gravity was on vacation and left a note.","so the moon filed a complaint with the Department of Soup.","which is why all the clocks now speak fluent lasagna.","after a tiny committee of frogs voted unanimously.","because it lost a duel to an extremely confident sandwich.","while the ceiling quietly practiced tap dancing.","and the evidence was eaten by a philosophical goat.","because Tuesday was wearing a disguise.","which was ruled legal by the International Council of Puddles."];
+let players,round,current,used,awaiting,roundWinner,gameOver,smartCards,specialCards,ttsEnabled=false,menuStarted=false;
+function queueMatch(){document.getElementById("matchStatus").textContent="Searching for players… This prototype has no matchmaking server connected yet.";setTimeout(()=>{document.getElementById("matchStatus").textContent="No online server is configured, so a real public match cannot be created yet. You can play vs AI for now.";},1600);}
+function createRoom(){let code=Math.random().toString(36).slice(2,8).toUpperCase();let el=document.getElementById("roomCode");el.textContent="ROOM "+code;el.classList.remove("hidden");document.getElementById("matchStatus").textContent="Private room code generated locally. Share it only after an online server is connected; other players cannot join this prototype yet.";}
+function returnToMenu(){document.getElementById("menuPanel").classList.remove("hidden");document.getElementById("turnArea").innerHTML="";} function startGame(){menuStarted=true;document.getElementById("menuPanel").classList.add("hidden");document.getElementById("settingsPanel").classList.add("hidden");newGame();}
+function openSettings(){document.getElementById("settingsPanel").classList.remove("hidden");document.getElementById("nameSetting").value=playerName;document.getElementById("ttsSetting").checked=ttsEnabled;}
+function closeSettings(){document.getElementById("settingsPanel").classList.add("hidden");}
+function saveSettings(){let n=document.getElementById("nameSetting").value.trim();if(n)playerName=n;ttsEnabled=document.getElementById("ttsSetting").checked;if(players&&players[0])players[0].name=playerName;closeSettings();render();say("Settings saved.");}
+function speak(text){if(!ttsEnabled||!("speechSynthesis" in window))return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);window.speechSynthesis.speak(u);}
+function newGame(){players=[{name:playerName,score:0,rounds:0,ai:false,smart:0,special:0},...aiNames.map(name=>({name,score:0,rounds:0,ai:true,smart:0,special:0}))];round=1;current=0;used=[];awaiting=false;roundWinner=null;gameOver=false;smartCards=0;specialCards=0;logEl().innerHTML="";say("New game! You're up first.");render();document.getElementById("turnArea").innerHTML="";}
+function logEl(){return document.getElementById("log")}
+function say(s){let p=document.createElement("p");p.textContent=s;logEl().prepend(p)}
+function render(){document.getElementById("roundLabel").textContent=`Round ${round} of 5`;document.getElementById("status").textContent=gameOver?"Game complete!":roundWinner?`${roundWinner} won Round ${round}.`:`${players[current].name}'s turn`;document.getElementById("scoreboard").innerHTML=players.map((p,i)=>`<div class="player ${i===current&&!roundWinner&&!gameOver?'active':''}"><h3>${p.name}</h3><div class="big">${p.score}</div><div>Absurd Points</div><small>Rounds won: ${p.rounds} · Smart: ${p.smart} · Special: ${p.special}</small></div>`).join("");}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function draw(type){if(roundWinner||gameOver||awaiting)return;if(players[current].ai){say("Wait—it's your turn to choose a deck.");return}
+ let prompt=type==="Question"?pick(questions):type==="Category"?pick(categories):type==="Smart"?pick(smartPrompts):"Special ability: choose to skip an opponent and gain 10 points (3 uses).";
+ if(type==="Special"){if(specialCards>=3){say("You've used the available Special ability 3 times.");return}specialCards++;let target=(current+1)%players.length;players[current].score+=10;say(`You used a Special ability: skipped ${players[target].name} and gained 10 points!`);checkWin(current);if(!roundWinner){current=(current+1)%players.length;advanceAI();}render();return}
+ awaiting=true;speak(prompt);document.getElementById("turnArea").innerHTML=`<div class="card"><small>${type} Card</small><h2>${prompt}</h2><label>Your absurd answer</label><textarea id="answer" rows="2" placeholder="Give your answer..."></textarea><label>Explain your answer absurdly</label><textarea id="explanation" rows="3" placeholder="The more ridiculous, the better..."></textarea><div class="actions"><button class="green" onclick="submitAnswer('${type}')">Submit answer</button></div></div>`;}
+function submitAnswer(type){let a=document.getElementById("answer").value.trim(),e=document.getElementById("explanation").value.trim();if(!a||!e){alert("Write both an answer and an explanation!");return}awaiting=false;let ratings=players.filter((p,i)=>i!==current).map(p=>({name:p.name,score:p.ai?Math.floor(Math.random()*11):0}));let total=ratings.reduce((s,r)=>s+r.score,0);players[current].score+=total;say(`You answered: “${a}” — ${e} | Ratings: ${ratings.map(r=>`${r.name} ${r.score}`).join(", ")}. You gained ${total} points.`);if(type==="Smart"){if(total>10){players[current].smart++;say("You earned a Smart Card! It can cancel any amount of another player's Absurd Points.");}else say("You didn't get more than 10 points, so no Smart Card this time.");}
+ document.getElementById("turnArea").innerHTML=`<div class="card"><strong>Your answer received ${total} Absurd Points.</strong><p>${ratings.map(r=>`${r.name}: ${r.score}`).join(" · ")}</p><button onclick="finishTurn()">Continue</button></div>`;checkWin(current);render();}
+function finishTurn(){if(roundWinner)return;current=(current+1)%players.length;document.getElementById("turnArea").innerHTML="";advanceAI();render();}
+function advanceAI(){if(roundWinner||gameOver||awaiting)return;if(players[current].ai){setTimeout(aiTurn,650)}}
+function aiTurn(){if(roundWinner||gameOver||!players[current].ai)return;let p=players[current],type=pick(["Question","Question","Category","Smart"]);let prompt=type==="Question"?pick(questions):type==="Category"?pick(categories):pick(smartPrompts);let a=pick(answerChoices);let e=pick(answerBits)+prompt+" "+pick(endings);say(`${p.name} drew ${type}: “${prompt}” Answer: ${a}. Explanation: ${e}`);speak(`${p.name} says: ${a}. ${e}`);document.getElementById("turnArea").innerHTML=`<div class="card"><small>${p.name}'s ${type} Card</small><h2>${prompt}</h2><p><strong>Answer:</strong> ${a}</p><p><strong>Explanation:</strong> ${e}</p><label>Rate their absurdity (0–10)</label><input id="humanRating" type="number" min="0" max="10" value="5"><div class="actions"><button class="green" onclick="rateAI()">Submit rating</button></div></div>`;awaiting=true;render();}
+function rateAI(){let val=Math.max(0,Math.min(10,Number(document.getElementById("humanRating").value)||0));let i=current;let total=val;for(let j=0;j<players.length;j++)if(j!==i&&players[j].ai)total+=Math.floor(Math.random()*11);players[i].score+=total;awaiting=false;say(`Your rating: ${val}. AI ratings: ${total-val} combined. ${players[i].name} gains ${total} Absurd Points.`);checkWin(i);if(!roundWinner){current=(current+1)%players.length;render();advanceAI();}else render();}
+function checkWin(i){if(players[i].score>=45){roundWinner=players[i].name;players[i].rounds++;say(`🏆 ${players[i].name} reached ${players[i].score} points and wins Round ${round}!`);document.getElementById("turnArea").innerHTML=`<div class="card"><h2>${players[i].name} wins Round ${round}!</h2><p>Everyone's Absurd Points reset. Players keep their earned cards.</p><button onclick="nextRound()">Start next round</button></div>`;render();}}
+function nextRound(){if(round===5){gameOver=true;let max=Math.max(...players.map(p=>p.rounds));let winners=players.filter(p=>p.rounds===max).map(p=>p.name);say(`🎉 Game over! ${winners.join(" and ")} ${winners.length===1?"is":"are"} the overall winner with ${max} round wins.`);document.getElementById("turnArea").innerHTML=`<div class="card"><h2>Game Over!</h2><p>Winner: ${winners.join(" and ")}</p><button onclick="newGame()">Play again</button></div>`;render();return}round++;players.forEach(p=>p.score=0);roundWinner=null;current=0;specialCards=0;say(`Round ${round} begins! Scores reset; cards are kept.`);document.getElementById("turnArea").innerHTML="";render();}
+newGame();
+</script>
+</body>
+</html>
